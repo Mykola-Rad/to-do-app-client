@@ -1,0 +1,63 @@
+<div class="flex h-screen w-screen flex-col overflow-hidden bg-zinc-50">
+  <header
+    class="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 bg-white px-4 sm:px-6 z-10"
+  >
+    <div class="flex items-center gap-3">
+      <button
+        type="button"
+        (click)="isSidebarOpen.set(!isSidebarOpen())"
+        class="flex h-9 w-9 items-center justify-center rounded-lg border border-zinc-200 text-zinc-600 transition-colors hover:bg-zinc-50 md:hidden"
+        aria-label="Toggle sidebar"
+      >
+        <svg lucideMenu class="h-5 w-5"></svg>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <div
+          class="flex h-7 w-7 items-center justify-center rounded-md bg-brand-600 text-white"
+        >
+          <svg lucideListChecks class="h-4 w-4"></svg>
+        </div>
+        <span class="font-semibold tracking-tight text-zinc-900">ToDoApp</span>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      @if (authService.currentUserEmail(); as email) {
+        <span class="hidden text-sm text-zinc-500 sm:inline">{{ email }}</span>
+      }
+      <button
+        type="button"
+        (click)="authService.logout()"
+        class="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50"
+      >
+        <svg lucideLogOut class="h-3.5 w-3.5"></svg>
+        Log out
+      </button>
+    </div>
+  </header>
+
+  <div class="flex h-[calc(100vh-56px)] w-full overflow-hidden relative">
+    @if (isSidebarOpen()) {
+      <div
+        class="fixed inset-0 z-45 bg-zinc-900/40 backdrop-blur-sm md:hidden"
+        (click)="isSidebarOpen.set(false)"
+        (window:keydown.escape)="isSidebarOpen.set(false)"
+      ></div>
+    }
+
+    <app-category-sidebar
+      [isOpen]="isSidebarOpen()"
+      (closeSidebar)="isSidebarOpen.set(false)"
+      class="h-full border-r border-zinc-200 bg-white md:w-64 md:shrink-0"
+    />
+
+    <main class="flex-1 h-full overflow-hidden">
+      <app-task-list />
+    </main>
+  </div>
+
+  @if (taskStore.selectedTask(); as task) {
+    <app-task-detail-panel [task]="task" />
+  }
+</div>

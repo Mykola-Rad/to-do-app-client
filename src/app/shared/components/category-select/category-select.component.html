@@ -1,0 +1,46 @@
+<div class="relative w-full">
+  <button type="button" (click)="toggleDropdown()" [class]="buttonClass()">
+    <div class="flex items-center gap-2 truncate">
+      @if (selectedCategory(); as category) {
+        <span
+          class="h-2.5 w-2.5 rounded-full shrink-0"
+          [style.background-color]="category.colorHex"
+        ></span>
+        <span class="truncate">{{ category.name }}</span>
+      } @else {
+        <svg lucideTag class="h-3.5 w-3.5 text-zinc-400 shrink-0"></svg>
+        <span class="text-zinc-400">Select category</span>
+      }
+    </div>
+    <svg
+      lucideChevronDown
+      class="h-3.5 w-3.5 text-zinc-400 ml-1 shrink-0 transition-transform duration-200"
+      [class.rotate-180]="isDropdownOpen()"
+    ></svg>
+  </button>
+
+  @if (isDropdownOpen()) {
+    <div
+      class="absolute z-20 w-full min-w-[180px] rounded-md border border-zinc-200 bg-white py-1 shadow-lg max-h-48 overflow-y-auto c-scrollbar"
+      [class]="dropdownPlacementClass()"
+    >
+      @for (category of categories(); track category.id) {
+        <button
+          type="button"
+          (click)="selectCategory(category.id)"
+          class="flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm text-zinc-700 hover:bg-zinc-50 transition-colors"
+        >
+          <span
+            class="h-2.5 w-2.5 rounded-full shrink-0"
+            [style.background-color]="category.colorHex"
+          ></span>
+          <span class="truncate">{{ category.name }}</span>
+        </button>
+      } @empty {
+        <div class="px-3 py-1.5 text-xs text-zinc-400 italic">
+          No categories found
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,33 @@
+<div
+  class="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex flex-col items-center gap-2 px-4"
+>
+  @for (
+    notification of notificationService.notifications();
+    track notification.id
+  ) {
+    <div
+      role="status"
+      class="pointer-events-auto flex w-full max-w-sm items-start gap-2.5 rounded-lg border px-4 py-3 text-sm font-medium shadow-lg transition-all duration-300"
+      [class]="variantStyles[notification.variant]"
+    >
+      @if (notification.variant === "error") {
+        <svg lucideTriangleAlert class="mt-0.5 h-4 w-4 shrink-0"></svg>
+      } @else if (notification.variant === "success") {
+        <svg lucideCircleCheck class="mt-0.5 h-4 w-4 shrink-0"></svg>
+      } @else {
+        <svg lucideInfo class="mt-0.5 h-4 w-4 shrink-0"></svg>
+      }
+
+      <span class="flex-1">{{ notification.message }}</span>
+
+      <button
+        type="button"
+        (click)="notificationService.dismiss(notification.id)"
+        class="opacity-60 transition-opacity hover:opacity-100"
+        aria-label="Dismiss notification"
+      >
+        <svg lucideX class="h-4 w-4"></svg>
+      </button>
+    </div>
+  }
+</div>

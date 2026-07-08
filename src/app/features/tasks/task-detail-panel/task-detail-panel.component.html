@@ -1,0 +1,179 @@
+<div
+  class="fixed inset-0 z-40 bg-zinc-900/40 backdrop-blur-sm"
+  (click)="close()"
+></div>
+
+<div
+  class="fixed left-1/2 top-1/2 z-50 flex w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-2xl bg-white shadow-2xl border border-zinc-200 max-h-[90vh] overflow-hidden"
+  (click)="$event.stopPropagation()"
+>
+  <form [formGroup]="form" class="flex flex-1 flex-col overflow-hidden">
+    <header class="flex items-center gap-3 border-b border-zinc-100 px-6 py-4">
+      <button
+        type="button"
+        (click)="toggleComplete()"
+        class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors"
+        [class.border-zinc-300]="!task().isCompleted"
+        [class.border-brand-600]="task().isCompleted"
+        [class.bg-brand-600]="task().isCompleted"
+        [attr.aria-label]="
+          task().isCompleted ? 'Mark as not done' : 'Mark as done'
+        "
+      >
+        @if (task().isCompleted) {
+          <svg lucideCheck class="h-3 w-3 text-white" stroke-width="3"></svg>
+        }
+      </button>
+
+      <div class="flex-1 min-w-0 flex flex-col justify-center relative">
+        <input
+          type="text"
+          formControlName="title"
+          (keyup.enter)="$any($event.target).blur()"
+          (blur)="saveChanges()"
+          placeholder="Task title"
+          class="w-full border-none bg-transparent text-base font-semibold text-zinc-900 outline-none leading-none py-0.5"
+          [class.line-through]="task().isCompleted"
+          [class.text-zinc-400]="task().isCompleted"
+        />
+        @if (form.controls.title.touched && form.controls.title.invalid) {
+          <p
+            class="mt-1 text-xs text-red-500 absolute top-full left-0 bg-white px-1 shadow-sm rounded border border-red-200 z-10"
+          >
+            Title is required.
+          </p>
+        }
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        @if (taskStore.isLoading()) {
+          <span
+            class="inline-block h-2 w-2 animate-ping rounded-full bg-brand-500 mr-2"
+          ></span>
+        }
+
+        <button
+          type="button"
+          (click)="deleteTask()"
+          class="rounded-md p-1.5 text-zinc-400 hover:bg-red-50 hover:text-red-600 transition-colors"
+          aria-label="Delete task"
+        >
+          <svg lucideTrash2 class="h-5 w-5"></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="flex-1 overflow-y-auto c-scrollbar pb-4">
+      <div class="flex flex-col gap-3 border-b border-zinc-100 px-6 py-4">
+        <label class="flex items-center gap-3 text-sm">
+          <svg lucideCalendar class="h-4 w-4 shrink-0 text-zinc-400"></svg>
+          <span class="w-16 shrink-0 text-zinc-500">Due date</span>
+          <input
+            type="datetime-local"
+            formControlName="dueDate"
+            (blur)="saveChanges()"
+            class="flex-1 rounded-md border border-zinc-200 bg-zinc-50 px-2 py-1 text-sm text-zinc-700 outline-none focus:bg-white focus:ring-2 focus:ring-brand-100 cursor-pointer"
+          />
+          @if (isOverdue()) {
+            <span
+              class="shrink-0 rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-600"
+              >Overdue</span
+            >
+          }
+        </label>
+
+        <div class="flex items-center gap-3 text-sm">
+          <svg lucideTag class="h-4 w-4 shrink-0 text-zinc-400"></svg>
+          <span class="w-16 shrink-0 text-zinc-500">Category</span>
+          <div class="flex-1">
+            <app-category-select
+              formControlName="categoryId"
+              [categories]="categoryStore.categories()"
+              (ngModelChange)="saveChanges()"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="border-b border-zinc-100 px-6 py-4">
+        <textarea
+          formControlName="description"
+          rows="3"
+          (blur)="saveChanges()"
+          placeholder="Add a description…"
+          class="w-full resize-none rounded-md border border-transparent bg-transparent p-1 text-sm text-zinc-700 outline-none transition-colors placeholder:text-zinc-400 hover:border-zinc-200 hover:bg-zinc-50 focus:border-zinc-200 focus:bg-zinc-50"
+        ></textarea>
+        @if (form.controls.description.invalid) {
+          <p class="mt-0.5 text-xs text-red-500">
+            Description cannot exceed 1000 characters.
+          </p>
+        }
+      </div>
+
+      <div class="px-6 py-4">
+        <h3 class="mb-2 text-sm font-semibold text-zinc-700">
+          Steps
+          @if (task().steps.length > 0) {
+            <span class="font-normal text-zinc-400"
+              >({{ task().steps.length }} total)</span
+            >
+          }
+        </h3>
+
+        <div class="flex flex-col gap-1">
+          @for (step of task().steps; track step.id) {
+            <div
+              class="group flex items-center gap-2.5 rounded-md px-1 py-1.5 hover:bg-zinc-50"
+            >
+              <button
+                type="button"
+                (click)="toggleStep(step.id)"
+                class="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 transition-colors"
+                [class.border-zinc-300]="!step.isCompleted"
+                [class.border-brand-600]="step.isCompleted"
+                [class.bg-brand-600]="step.isCompleted"
+              >
+                @if (step.isCompleted) {
+                  <svg
+                    lucideCheck
+                    class="h-2.5 w-2.5 text-white"
+                    stroke-width="3"
+                  ></svg>
+                }
+              </button>
+
+              <span
+                class="flex-1 break-words text-sm text-zinc-700"
+                [class.line-through]="step.isCompleted"
+                [class.text-zinc-400]="step.isCompleted"
+              >
+                {{ step.title }}
+              </span>
+
+              <button
+                type="button"
+                (click)="removeStep(step.id)"
+                class="shrink-0 rounded-md p-1 text-zinc-300 opacity-0 transition-opacity hover:bg-white hover:text-red-500 group-hover:opacity-100"
+                aria-label="Remove step"
+              >
+                <svg lucideTrash2 class="h-3.5 w-3.5"></svg>
+              </button>
+            </div>
+          }
+
+          <div class="mt-1 flex items-center gap-2.5 px-1 py-1.5">
+            <svg lucidePlus class="h-4 w-4 shrink-0 text-zinc-300"></svg>
+            <input
+              type="text"
+              [value]="newStepTitle()"
+              (input)="updateNewStepTitle($event)"
+              (keyup.enter)="addStep()"
+              placeholder="Add a step"
+              class="flex-1 border-none bg-transparent text-sm text-zinc-700 outline-none placeholder:text-zinc-400"
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

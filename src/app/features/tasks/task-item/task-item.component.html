@@ -1,0 +1,67 @@
+<div
+  (click)="openDetail()"
+  class="group flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 transition-all duration-200 hover:shadow-sm"
+  [class.border-zinc-200]="!isSelected()"
+  [class.bg-white]="!isSelected()"
+  [class.border-brand-300]="isSelected()"
+  [class.bg-brand-50]="isSelected()"
+>
+  <div class="flex items-center shrink-0 pr-1">
+    <input
+      type="checkbox"
+      [checked]="isSelected()"
+      (click)="onCheckboxClick($event)"
+      class="h-4 w-4 rounded border-zinc-300 text-brand-600 focus:ring-brand-500 cursor-pointer transition-colors"
+    />
+  </div>
+
+  <button
+    type="button"
+    (click)="toggleComplete($event)"
+    class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors"
+    [class.border-zinc-300]="!task().isCompleted"
+    [class.hover:border-brand-400]="!task().isCompleted"
+    [class.border-brand-600]="task().isCompleted"
+    [class.bg-brand-600]="task().isCompleted"
+    [attr.aria-label]="task().isCompleted ? 'Mark as not done' : 'Mark as done'"
+  >
+    @if (task().isCompleted) {
+      <svg lucideCheck class="h-3 w-3 text-white" stroke-width="3"></svg>
+    }
+  </button>
+
+  <span
+    class="flex-1 truncate text-sm text-zinc-800 font-medium"
+    [class.text-zinc-400]="task().isCompleted"
+    [class.line-through]="task().isCompleted"
+  >
+    {{ task().title }}
+  </span>
+
+  @if (task().steps.length > 0) {
+    <span class="hidden shrink-0 text-xs text-zinc-400 sm:inline">
+      {{ completedStepsCount() }}/{{ task().steps.length }}
+    </span>
+  }
+
+  <span
+    class="hidden shrink-0 items-center gap-1.5 text-xs text-zinc-500 sm:flex"
+  >
+    <span
+      class="h-2 w-2 rounded-full"
+      [style.background-color]="task().category.colorHex"
+    ></span>
+    <span class="max-w-[100px] truncate">{{ task().category.name }}</span>
+  </span>
+
+  @if (localDueDate(); as localDate) {
+    <span
+      class="shrink-0 whitespace-nowrap text-xs"
+      [class.text-red-600]="isOverdue()"
+      [class.font-semibold]="isOverdue()"
+      [class.text-zinc-400]="!isOverdue()"
+    >
+      {{ localDate | date: "MMM d, HH:mm" }}
+    </span>
+  }
+</div>
