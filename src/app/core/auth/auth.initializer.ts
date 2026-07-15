@@ -1,5 +1,5 @@
 import { Router } from '@angular/router';
-import { catchError, finalize, of, firstValueFrom } from 'rxjs';
+import { catchError, of, firstValueFrom } from 'rxjs';
 import { AuthService } from './auth.service';
 import { AuthStorageService } from './auth-storage.service';
 import { isTokenExpired } from '../utils/jwt.utils';

@@ -21,7 +21,7 @@
 
   @if (isDropdownOpen()) {
     <div
-      class="absolute z-20 w-full min-w-[180px] rounded-md border border-zinc-200 bg-white py-1 shadow-lg max-h-48 overflow-y-auto c-scrollbar"
+      class="absolute z-20 w-full min-w-45 rounded-md border border-zinc-200 bg-white py-1 shadow-lg max-h-48 overflow-y-auto c-scrollbar"
       [class]="dropdownPlacementClass()"
     >
       @for (category of categories(); track category.id) {

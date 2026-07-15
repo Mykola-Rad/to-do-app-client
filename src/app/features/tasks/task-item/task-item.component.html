@@ -51,7 +51,7 @@
       class="h-2 w-2 rounded-full"
       [style.background-color]="task().category.colorHex"
     ></span>
-    <span class="max-w-[100px] truncate">{{ task().category.name }}</span>
+    <span class="max-w-25 truncate">{{ task().category.name }}</span>
   </span>
 
   @if (localDueDate(); as localDate) {
