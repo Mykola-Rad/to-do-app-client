@@ -53,8 +53,14 @@ export class AddTaskRowComponent {
   constructor() {
     effect(() => {
       const cats = this.categories();
-      if (this.form.controls.categoryId.value === null && cats.length > 0) {
-        this.form.controls.categoryId.setValue(cats[0].id);
+      const currentId = this.form.controls.categoryId.value;
+
+      if (cats.length > 0) {
+        if (currentId === null || !cats.some((c) => c.id === currentId)) {
+          this.form.controls.categoryId.setValue(cats[0].id);
+        }
+      } else {
+        this.form.controls.categoryId.setValue(null);
       }
     });
   }
@@ -86,11 +92,7 @@ export class AddTaskRowComponent {
     } else if (this.currentFilter() === TaskFilterType.Today) {
       const today = new Date();
       today.setHours(23, 59, 0, 0);
-      const tzOffset = today.getTimezoneOffset() * 60000;
-      const localISOTime = new Date(today.getTime() - tzOffset)
-        .toISOString()
-        .slice(0, 16);
-      isoDueDate = localDateTimeToIsoUtc(localISOTime);
+      isoDueDate = today.toISOString();
     }
 
     this.taskStore.createTask({

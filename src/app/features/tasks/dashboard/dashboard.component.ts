@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   OnInit,
-  DestroyRef,
   inject,
   signal,
 } from '@angular/core';
@@ -33,13 +32,12 @@ export class DashboardComponent implements OnInit {
   protected readonly authService = inject(AuthService);
   protected readonly taskStore = inject(TaskStore);
   private readonly categoryStore = inject(CategoryStore);
-  private readonly destroyRef = inject(DestroyRef);
 
   protected readonly isSidebarOpen = signal(false);
 
   constructor() {
     this.categoryStore.categoryDeleted$
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(takeUntilDestroyed())
       .subscribe((deletedCategoryId) => {
         if (this.taskStore.selectedCategoryId() === deletedCategoryId) {
           this.taskStore.setCategory(null);

@@ -114,10 +114,4 @@ export class CategorySidebarComponent {
       this.categoryStore.deleteCategory(id);
     }
   }
-
-  protected deleteSelected(): void {
-    if (this.taskSelection.selectedIds().length === 0) return;
-    this.taskStore.deleteMultipleTasks(this.taskSelection.selectedIds());
-    this.taskSelection.clear();
-  }
 }
